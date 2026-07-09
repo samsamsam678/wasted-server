@@ -1,0 +1,5 @@
+require('dotenv').config()
+const p = require('./src/lib/prisma')
+p.product.findMany({ select: { name: true, imageUrl: true } })
+  .then(r => console.log(JSON.stringify(r, null, 2)))
+  .finally(() => p.$disconnect())

@@ -20,6 +20,30 @@ router.get('/my', authMiddleware, requireRole('STORE'), async (req, res) => {
   res.json(store)
 })
 
+// 내 가게 수정
+router.patch('/my', authMiddleware, requireRole('STORE'), async (req, res) => {
+  try {
+    const { name, address, phone, lat, lng, imageUrl, isClosed } = req.body
+    const data = {}
+    if (name !== undefined) data.name = name
+    if (address !== undefined) data.address = address
+    if (phone !== undefined) data.phone = phone
+    if (lat !== undefined) data.lat = lat
+    if (lng !== undefined) data.lng = lng
+    if (imageUrl !== undefined) data.imageUrl = imageUrl
+    if (isClosed !== undefined) data.isClosed = isClosed
+    const store = await prisma.store.upsert({
+      where: { userId: req.user.id },
+      update: data,
+      create: { ...data, userId: req.user.id, name: data.name ?? '', address: data.address ?? '' },
+    })
+    res.json(store)
+  } catch (e) {
+    console.error(e)
+    res.status(500).json({ message: '가게 정보 수정에 실패했어요' })
+  }
+})
+
 // 전체 가게 목록
 router.get('/', async (req, res) => {
   const stores = await prisma.store.findMany({

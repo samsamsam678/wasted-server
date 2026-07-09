@@ -30,7 +30,7 @@ router.post('/', authMiddleware, requireRole('USER'), async (req, res) => {
 router.get('/my', authMiddleware, requireRole('USER'), async (req, res) => {
   const orders = await prisma.order.findMany({
     where: { userId: req.user.id },
-    include: { product: { include: { store: true } } },
+    include: { product: { include: { store: true } }, review: true },
     orderBy: { createdAt: 'desc' }
   })
   res.json(orders)
