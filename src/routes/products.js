@@ -12,6 +12,16 @@ router.get('/', async (req, res) => {
   res.json(products)
 })
 
+// 상품 상세 조회 (유저용)
+router.get('/:id', async (req, res) => {
+  const product = await prisma.product.findUnique({
+    where: { id: req.params.id },
+    include: { store: true },
+  })
+  if (!product) return res.status(404).json({ message: '상품을 찾을 수 없습니다' })
+  res.json(product)
+})
+
 // 상품 등록 (가게만)
 router.post('/', authMiddleware, requireRole('STORE'), async (req, res) => {
   const { name, description, originalPrice, discountPrice, stock, expiresAt, imageUrl } = req.body
